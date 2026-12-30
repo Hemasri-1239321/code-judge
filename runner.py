@@ -3,6 +3,7 @@ import tempfile
 
 
 COMPILE_ERROR = -1
+MAX_OUTPUT = 1_000_000
 
 
 def run_in_box(image, folder, command, user_input):
@@ -12,11 +13,18 @@ def run_in_box(image, folder, command, user_input):
         "-i",                        # lets us send input into the box
         "--network", "none",         # no internet
         "--memory", "256m",          # max 256 MB
+        "--cpus", "1",               # only 1 CPU core
+        "--pids-limit", "64",        # max 64 processes
         "-v", folder,                # our folder inside the box
         image,
     ] + command
-    result = subprocess.run(full_command, input=user_input, capture_output=True, text=True)
-    return result.returncode, result.stdout, result.stderr
+    # output goes to files, and we read only the first 1 MB
+    with tempfile.TemporaryFile("w+", errors="replace") as out, \
+         tempfile.TemporaryFile("w+", errors="replace") as err:
+        result = subprocess.run(full_command, input=user_input, stdout=out, stderr=err, text=True)
+        out.seek(0)
+        err.seek(0)
+        return result.returncode, out.read(MAX_OUTPUT), err.read(MAX_OUTPUT)
 
 
 def run_code(language, code, user_input):
@@ -25,7 +33,7 @@ def run_code(language, code, user_input):
             with open(folder + "/main.py", "w") as f:
                 f.write(code)
             return run_in_box("python:3.12-slim", folder + ":/box:ro",
-                              ["timeout", "2", "python", "/box/main.py"], user_input)
+                              ["timeout", "-k", "1", "2", "python", "/box/main.py"], user_input)
 
         # java needs 2 boxes: first compile, then run
         with open(folder + "/Main.java", "w") as f:
@@ -36,7 +44,7 @@ def run_code(language, code, user_input):
         if exit_code != 0:
             return COMPILE_ERROR, output, error
         return run_in_box("eclipse-temurin:21", folder + ":/box:ro",
-                          ["timeout", "2", "java", "-cp", "/box", "Main"], user_input)
+                          ["timeout", "-k", "1", "2", "java", "-cp", "/box", "Main"], user_input)
 
 def judge(language, code, user_input, expected):
     exit_code, output, error = run_code(language, code, user_input)
