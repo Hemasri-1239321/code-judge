@@ -10,25 +10,39 @@ def run_code(code, user_input):
 
         command = [
             "docker", "run",
-            "--rm",                      # delete the box when it finishes
-            "-i",                        # lets us send input into the box
-            "--network", "none",         # no internet
-            "--memory", "256m",          # max 256 MB
-            "-v", folder + ":/box:ro",   # our folder inside the box, read only
+            "--rm",                     
+            "-i",                        
+            "--network", "none",         
+            "--memory", "256m",         
+            "-v", folder + ":/box:ro",  
             "python:3.12-slim",
-            "timeout", "2",              # stop after 2 seconds
+            "timeout", "2",            
             "python", "/box/main.py",
         ]
         result = subprocess.run(command, input=user_input, capture_output=True, text=True)
         return result.returncode, result.stdout, result.stderr
 
+def judge(code, user_input, expected):
+    exit_code, output, error = run_code(code, user_input)
 
+    if exit_code == 124:      
+        return "TLE"
+    if exit_code != 0:   
+        return "RE"
+    if output.strip() == expected.strip():    
+        return "AC"
+    return "WA"              
 add = """
 a, b = map(int, input().split())
 print(a + b)
 """
 
-print(run_code(add, "2 3"))
-print(run_code("while True: pass", ""))
-print(run_code("print(1/0)", ""))
-print(run_code("x = 'a' * 10**9", ""))
+wrong = """
+a, b = map(int, input().split())
+print(a - b)
+"""
+
+print(judge(add, "2 3", "5"))              
+print(judge(wrong, "2 3", "5"))            
+print(judge("while True: pass", "", "5"))  
+print(judge("print(1/0)", "", "5"))       
