@@ -24,6 +24,8 @@ def run_in_box(image, folder, command, user_input):
         result = subprocess.run(full_command, input=user_input, stdout=out, stderr=err, text=True)
         out.seek(0)
         err.seek(0)
+        if result.returncode == 125:    # docker itself failed, not the code
+            raise RuntimeError(err.read())
         return result.returncode, out.read(MAX_OUTPUT), err.read(MAX_OUTPUT)
 
 

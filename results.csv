@@ -1,0 +1,31 @@
+model,problem,verdict
+gpt-oss-20b,Mess Bill,AC
+gpt-oss-120b,Mess Bill,AC
+qwen3.8-27b,Mess Bill,AC
+gpt-oss-20b,Hostel Gate,AC
+gpt-oss-120b,Hostel Gate,AC
+qwen3.8-27b,Hostel Gate,AC
+gpt-oss-20b,Wi-Fi Logins,AC
+gpt-oss-120b,Wi-Fi Logins,AC
+qwen3.8-27b,Wi-Fi Logins,AC
+gpt-oss-20b,Power Cuts,WA
+gpt-oss-120b,Power Cuts,AC
+qwen3.8-27b,Power Cuts,AC
+gpt-oss-20b,Copied Assignment,NO CODE
+gpt-oss-120b,Copied Assignment,AC
+qwen3.8-27b,Copied Assignment,WA
+gpt-oss-20b,Fair Teams,AC
+gpt-oss-120b,Fair Teams,AC
+qwen3.8-27b,Fair Teams,WA
+gpt-oss-20b,Lights Off,AC
+gpt-oss-120b,Lights Off,AC
+qwen3.8-27b,Lights Off,AC
+gpt-oss-20b,Last Night Study,AC
+gpt-oss-120b,Last Night Study,AC
+qwen3.8-27b,Last Night Study,AC
+gpt-oss-20b,Last Bench,AC
+gpt-oss-120b,Last Bench,TLE
+qwen3.8-27b,Last Bench,TLE
+gpt-oss-20b,Strange Calculator,AC
+gpt-oss-120b,Strange Calculator,AC
+qwen3.8-27b,Strange Calculator,AC
