@@ -23,12 +23,16 @@ def ask(model, statement):
                 temperature=i * 0.2,               # first try is 0, then change it a little
                 max_completion_tokens=6000,
             )
-            return reply.choices[0].message.content or ""
+            answer = reply.choices[0].message.content or ""
+            if answer.strip() != "":
+                return answer
+            print("empty reply from", model, "- asking again")
         except BadRequestError as error:
             # sometimes gpt-oss sends the code in a wrong format, so ask again
             if "tool_use_failed" not in str(error) or i == 5:
                 raise
             print("wrong format from", model, "- asking again")
+    return ""
 
 def get_code(answer):
     # models write the code between ``` and ```
